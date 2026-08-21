@@ -1,0 +1,7 @@
+{
+  "name": "CampusSync",
+  "description": "Manage academic deadlines, exam schedules, and part-time job shifts with multi-device cloud synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
