@@ -14,7 +14,9 @@ import com.example.data.model.ExamType
 import com.example.data.model.JobShiftEntity
 import com.example.data.model.ShiftStatus
 import com.example.data.model.StudyStatus
+import com.example.data.model.TaskEntity
 import com.example.data.model.UserProfileEntity
+import com.example.data.model.IdeaEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -24,18 +26,22 @@ import java.util.UUID
 @Database(
     entities = [
         DeadlineEntity::class,
+        TaskEntity::class,
         ExamEntity::class,
         JobShiftEntity::class,
-        UserProfileEntity::class
+        UserProfileEntity::class,
+        IdeaEntity::class
     ],
-    version = 2,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun deadlineDao(): DeadlineDao
+    abstract fun taskDao(): TaskDao
     abstract fun examDao(): ExamDao
     abstract fun jobShiftDao(): JobShiftDao
     abstract fun userProfileDao(): UserProfileDao
+    abstract fun ideaDao(): IdeaDao
 
     companion object {
         @Volatile
@@ -47,7 +53,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "campus_sync.db"
-                ).fallbackToDestructiveMigration()
+                ).fallbackToDestructiveMigration(dropAllTables = true)
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)
@@ -158,6 +164,8 @@ abstract class AppDatabase : RoomDatabase() {
             )
         )
         deadlineDao().insertDeadlines(deadlines)
+        val initialTasks = deadlines.map { TaskEntity.fromDeadline(it) }
+        taskDao().insertTasks(initialTasks)
 
         // Sample Exams
         val calExam = Calendar.getInstance()

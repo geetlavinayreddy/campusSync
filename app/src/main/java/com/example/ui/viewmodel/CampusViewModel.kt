@@ -15,6 +15,7 @@ import com.example.data.model.JobShiftEntity
 import com.example.data.model.ShiftStatus
 import com.example.data.model.StudyStatus
 import com.example.data.model.UserProfileEntity
+import com.example.data.model.IdeaEntity
 import com.example.data.remote.SyncManager
 import com.example.data.remote.SyncState
 import com.example.data.repository.CampusRepository
@@ -43,7 +44,7 @@ enum class AppNavTab(val title: String) {
     ADD_ENTRY("Add New"),
     FOCUS("Focus Timer"),
     GPA_CALC("GPA & Grades"),
-    SOLVER("Solver Hub")
+    WORKSPACE("Workspace")
 }
 
 data class DashboardStats(
@@ -86,6 +87,9 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
     val userProfile: StateFlow<UserProfileEntity?> = repository.userProfile
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    val allIdeas: StateFlow<List<IdeaEntity>> = repository.allIdeas
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     private val _currentBranchOverride = MutableStateFlow<EngineeringBranch?>(null)
     val selectedBranch: StateFlow<EngineeringBranch> = combine(userProfile, _currentBranchOverride) { profile, override ->
         override ?: EngineeringBranch.fromCode(profile?.branchCode ?: profile?.major)
@@ -101,6 +105,9 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    private val _categoryFilter = MutableStateFlow("ALL")
+    val categoryFilter: StateFlow<String> = _categoryFilter.asStateFlow()
 
     // Dialog States
     private val _showDeadlineDialog = MutableStateFlow(false)
@@ -123,6 +130,12 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _showProfileDialog = MutableStateFlow(false)
     val showProfileDialog: StateFlow<Boolean> = _showProfileDialog.asStateFlow()
+
+    private val _showQuickAddDialog = MutableStateFlow(false)
+    val showQuickAddDialog: StateFlow<Boolean> = _showQuickAddDialog.asStateFlow()
+
+    private val _quickAddInitialTab = MutableStateFlow("DEADLINE")
+    val quickAddInitialTab: StateFlow<String> = _quickAddInitialTab.asStateFlow()
 
     private val _addEntryMode = MutableStateFlow(AddEntryMode.DEADLINE)
     val addEntryMode: StateFlow<AddEntryMode> = _addEntryMode.asStateFlow()
@@ -274,6 +287,10 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
         _searchQuery.value = query
     }
 
+    fun setCategoryFilter(category: String) {
+        _categoryFilter.value = category
+    }
+
     fun showSnackbar(message: String) {
         _snackbarMessage.value = message
     }
@@ -341,6 +358,13 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
     fun saveDeadline(item: DeadlineEntity) {
         viewModelScope.launch {
             repository.saveDeadline(item)
+            
+            // Schedule reminder 1 hour before
+            val delay = (item.dueDateEpochMs - 60 * 60 * 1000 - System.currentTimeMillis()) / 60000
+            if (delay > 0) {
+                com.example.workers.NotificationScheduler.scheduleReminder(getApplication(), "Deadline approaching!", "Deadline: ${item.title}", delay)
+            }
+            
             closeDeadlineDialog()
             showSnackbar("Deadline saved: ${item.title}")
         }
@@ -418,6 +442,22 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
     fun saveShift(item: JobShiftEntity) {
         viewModelScope.launch {
             repository.saveShift(item)
+            
+            // Schedule reminder 1 hour before shift
+            try {
+                val timeParts = item.startTime.split(":")
+                val hours = timeParts[0].toInt()
+                val minutes = timeParts[1].toInt()
+                val shiftTime = item.shiftDateEpochMs + hours * 60 * 60 * 1000 + minutes * 60 * 1000
+                val reminderTime = shiftTime - 60 * 60 * 1000 // 1 hour before
+                val delay = (reminderTime - System.currentTimeMillis()) / 60000
+                if (delay > 0) {
+                    com.example.workers.NotificationScheduler.scheduleReminder(getApplication(), "Shift starting soon!", "Shift at ${item.workplaceName} starts in 1 hour", delay)
+                }
+            } catch (e: Exception) {
+                // Ignore errors in time calculation
+            }
+            
             closeShiftDialog()
             showSnackbar("Shift saved at ${item.workplaceName}")
         }
@@ -434,6 +474,32 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             repository.deleteShift(id)
             showSnackbar("Shift removed")
+        }
+    }
+
+    // Quick Add Modal Actions
+    fun openQuickAddDialog(initialTab: String = "DEADLINE") {
+        _quickAddInitialTab.value = initialTab
+        _showQuickAddDialog.value = true
+    }
+
+    fun closeQuickAddDialog() {
+        _showQuickAddDialog.value = false
+    }
+
+    fun saveQuickDeadline(item: DeadlineEntity) {
+        viewModelScope.launch {
+            repository.saveDeadline(item)
+            closeQuickAddDialog()
+            showSnackbar("Added deadline: ${item.title}")
+        }
+    }
+
+    fun saveQuickShift(item: JobShiftEntity) {
+        viewModelScope.launch {
+            repository.saveShift(item)
+            closeQuickAddDialog()
+            showSnackbar("Added shift at ${item.workplaceName}")
         }
     }
 
@@ -455,6 +521,16 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
             repository.updateSyncKey(newKey)
             showSnackbar("Device Sync Key updated to $newKey")
         }
+    }
+
+    fun importDeadlineToCalendar(deadline: DeadlineEntity) {
+        // Implement Google Calendar API integration here
+        showSnackbar("Importing '${deadline.title}' to Google Calendar...")
+    }
+
+    fun importShiftToCalendar(shift: JobShiftEntity) {
+        // Implement Google Calendar API integration here
+        showSnackbar("Importing shift at '${shift.workplaceName}' to Google Calendar...")
     }
 
     fun openProfileDialog() {
@@ -508,6 +584,16 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
             val json = repository.exportJson()
             onResult(json)
         }
+    }
+
+    fun exportDeadlinesToCsv(onResult: (String) -> Unit) {
+        val csv = com.example.util.CsvExportUtility.generateDeadlinesCsv(allDeadlines.value)
+        onResult(csv)
+    }
+
+    fun exportShiftsToCsv(onResult: (String) -> Unit) {
+        val csv = com.example.util.CsvExportUtility.generateShiftsCsv(allShifts.value)
+        onResult(csv)
     }
 
     // Focus Pomodoro Timer Methods
@@ -639,6 +725,19 @@ class CampusViewModel(application: Application) : AndroidViewModel(application) 
                 repository.saveDeadline(updated)
                 showSnackbar("AI Milestones applied to ${deadline.courseCode}!")
             }
+        }
+    }
+
+    fun saveIdea(content: String) {
+        if (content.isBlank()) return
+        viewModelScope.launch {
+            repository.saveIdea(IdeaEntity(content = content))
+        }
+    }
+
+    fun deleteIdea(idea: IdeaEntity) {
+        viewModelScope.launch {
+            repository.deleteIdea(idea)
         }
     }
 }

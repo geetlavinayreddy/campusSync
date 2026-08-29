@@ -22,7 +22,7 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "CampusSync"
+rootProject.name = "Ideate"
 
 
 include(":app")

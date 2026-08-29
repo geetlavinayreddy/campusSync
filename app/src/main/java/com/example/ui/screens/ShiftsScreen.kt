@@ -69,9 +69,9 @@ import com.example.data.model.ShiftStatus
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.StatusPill
 import com.example.ui.components.formatEpochDate
-import com.example.ui.theme.AlertAmber
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.ShiftPrimary
+import com.example.ui.theme.WarningYellow
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.SuccessGreen
 import java.util.Calendar
 
 @Composable
@@ -102,31 +102,18 @@ fun ShiftsScreen(
     val totalEarningsThisWeek = thisWeekShifts.sumOf { it.totalEarnings }
     val isNearCap = totalHoursThisWeek >= 18.0
 
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddShift,
-                containerColor = ShiftPrimary,
-                contentColor = Color.White,
-                modifier = Modifier.testTag("fab_add_shift")
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Log Shift")
-            }
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(10.dp))
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+    ) {
+        Spacer(modifier = Modifier.height(10.dp))
 
             // Weekly Summary Earnings & Workload Card
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = ShiftPrimary.copy(alpha = 0.08f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, ShiftPrimary.copy(alpha = 0.25f)),
+                color = SuccessGreen.copy(alpha = 0.08f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.25f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -140,7 +127,7 @@ fun ShiftsScreen(
                                 text = "Weekly Work-Study Hours",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = ShiftPrimary
+                                color = SuccessGreen
                             )
                             Text(
                                 text = "${String.format("%.1f", totalHoursThisWeek)} hrs / 20.0h max limit",
@@ -160,7 +147,7 @@ fun ShiftsScreen(
                                 text = "$${String.format("%.2f", totalEarningsThisWeek)}",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = ShiftPrimary
+                                color = SuccessGreen
                             )
                         }
                     }
@@ -174,19 +161,19 @@ fun ShiftsScreen(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = if (isNearCap) AlertRed else ShiftPrimary,
+                        color = if (isNearCap) DangerRed else SuccessGreen,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
 
                     if (isNearCap) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Warning, contentDescription = null, tint = AlertRed, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Warning, contentDescription = null, tint = DangerRed, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Approaching student visa / campus 20h weekly threshold",
                                 fontSize = 11.sp,
-                                color = AlertRed,
+                                color = DangerRed,
                                 fontWeight = FontWeight.Medium
                             )
                         }
@@ -231,7 +218,6 @@ fun ShiftsScreen(
             }
         }
     }
-}
 
 @Composable
 fun ShiftItemCard(
@@ -264,10 +250,10 @@ fun ShiftItemCard(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(ShiftPrimary.copy(alpha = 0.15f)),
+                            .background(SuccessGreen.copy(alpha = 0.15f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Work, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Work, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
@@ -310,7 +296,7 @@ fun ShiftItemCard(
                     text = "${shift.durationHours} hrs",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ShiftPrimary
+                    color = SuccessGreen
                 )
             }
 
@@ -331,7 +317,7 @@ fun ShiftItemCard(
                     text = "+$${String.format("%.2f", shift.totalEarnings)}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ShiftPrimary
+                    color = SuccessGreen
                 )
             }
 
@@ -388,7 +374,7 @@ fun ShiftItemCard(
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = if (shift.status == ShiftStatus.COMPLETED.name) ShiftPrimary else MaterialTheme.colorScheme.surfaceVariant,
+                                color = if (shift.status == ShiftStatus.COMPLETED.name) SuccessGreen else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.clickable { onUpdateStatus(ShiftStatus.COMPLETED.name) }
                             ) {
                                 Text(
@@ -401,7 +387,7 @@ fun ShiftItemCard(
 
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = if (shift.status == ShiftStatus.SWAP_OFFERED.name) AlertAmber else MaterialTheme.colorScheme.surfaceVariant,
+                                color = if (shift.status == ShiftStatus.SWAP_OFFERED.name) WarningYellow else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.clickable { onUpdateStatus(ShiftStatus.SWAP_OFFERED.name) }
                             ) {
                                 Text(

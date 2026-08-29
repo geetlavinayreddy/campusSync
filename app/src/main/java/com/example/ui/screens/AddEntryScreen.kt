@@ -91,10 +91,10 @@ import com.example.ui.components.PlatformBadge
 import com.example.ui.components.PriorityBadge
 import com.example.ui.components.formatEpochDate
 import com.example.ui.components.formatEpochTime
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.DeadlinePrimary
-import com.example.ui.theme.ExamPrimary
-import com.example.ui.theme.ShiftPrimary
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.SecondaryBlue
+import com.example.ui.theme.PrimaryOrange
+import com.example.ui.theme.SuccessGreen
 import com.example.ui.viewmodel.AddEntryMode
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -267,9 +267,9 @@ fun AddEntryScreen(
                     modes.forEach { (mode, label, icon) ->
                         val isSelected = currentMode == mode
                         val (btnBg, btnTint) = when {
-                            isSelected && mode == AddEntryMode.DEADLINE -> Pair(DeadlinePrimary, Color.White)
-                            isSelected && mode == AddEntryMode.SHIFT -> Pair(ShiftPrimary, Color.White)
-                            isSelected && mode == AddEntryMode.EXAM -> Pair(ExamPrimary, Color.White)
+                            isSelected && mode == AddEntryMode.DEADLINE -> Pair(SecondaryBlue, Color.White)
+                            isSelected && mode == AddEntryMode.SHIFT -> Pair(SuccessGreen, Color.White)
+                            isSelected && mode == AddEntryMode.EXAM -> Pair(PrimaryOrange, Color.White)
                             else -> Pair(Color.Transparent, MaterialTheme.colorScheme.onSurfaceVariant)
                         }
 
@@ -316,8 +316,8 @@ fun AddEntryScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = DeadlinePrimary.copy(alpha = 0.08f)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DeadlinePrimary.copy(alpha = 0.3f))
+                    colors = CardDefaults.cardColors(containerColor = SecondaryBlue.copy(alpha = 0.08f)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, SecondaryBlue.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -328,7 +328,7 @@ fun AddEntryScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = DeadlinePrimary
+                                    color = SecondaryBlue
                                 ) {
                                     Text(
                                         text = dlCourseCode.ifBlank { "COURSE" },
@@ -359,7 +359,7 @@ fun AddEntryScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "${formatEpochDate(dlDueDateEpochMs, "EEE, MMM d")} at ${formatEpochTime(dlDueDateEpochMs)}",
@@ -372,7 +372,7 @@ fun AddEntryScreen(
                                 text = "~${dlEstimatedHours}h effort",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = DeadlinePrimary
+                                color = SecondaryBlue
                             )
                         }
                     }
@@ -425,8 +425,8 @@ fun AddEntryScreen(
                                 val isSelected = dlCourseCode.equals(code, ignoreCase = true)
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (isSelected) DeadlinePrimary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, DeadlinePrimary) else null,
+                                    color = if (isSelected) SecondaryBlue.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, SecondaryBlue) else null,
                                     modifier = Modifier.clickable {
                                         dlCourseCode = code
                                         if (code == "CS 225") dlCourseName = "Data Structures"
@@ -440,7 +440,7 @@ fun AddEntryScreen(
                                         text = code,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (isSelected) DeadlinePrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (isSelected) SecondaryBlue else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
@@ -459,7 +459,7 @@ fun AddEntryScreen(
                             label = { Text("Deliverable Title *") },
                             placeholder = { Text("e.g. MP3: KD-Trees & B-Trees") },
                             isError = dlTitleError,
-                            supportingText = if (dlTitleError) { { Text("Title cannot be empty", color = AlertRed) } } else null,
+                            supportingText = if (dlTitleError) { { Text("Title cannot be empty", color = DangerRed) } } else null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("dl_title_input"),
@@ -480,9 +480,9 @@ fun AddEntryScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Due Date & Submission Deadline", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = DeadlinePrimary)
+                            Text("Due Date & Submission Deadline", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = SecondaryBlue)
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -494,7 +494,7 @@ fun AddEntryScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .border(1.5.dp, DeadlinePrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, SecondaryBlue.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                                     .clickable {
                                         val cal = Calendar.getInstance().apply { timeInMillis = dlDueDateEpochMs }
                                         DatePickerDialog(
@@ -514,10 +514,10 @@ fun AddEntryScreen(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("DUE DATE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = DeadlinePrimary)
+                                    Text("DUE DATE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
                                             text = formatEpochDate(dlDueDateEpochMs, "EEE, MMM d, yyyy"),
@@ -533,7 +533,7 @@ fun AddEntryScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .border(1.5.dp, DeadlinePrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, SecondaryBlue.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                                     .clickable {
                                         val cal = Calendar.getInstance().apply { timeInMillis = dlDueDateEpochMs }
                                         TimePickerDialog(
@@ -552,10 +552,10 @@ fun AddEntryScreen(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("CUTOFF TIME", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = DeadlinePrimary)
+                                    Text("CUTOFF TIME", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.AccessTime, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.AccessTime, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
                                             text = formatEpochTime(dlDueDateEpochMs),
@@ -720,7 +720,7 @@ fun AddEntryScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("Estimated Effort:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${dlEstimatedHours} hours", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DeadlinePrimary)
+                            Text("${dlEstimatedHours} hours", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -731,14 +731,14 @@ fun AddEntryScreen(
                                         .weight(1f)
                                         .clickable { dlEstimatedHours = hours },
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (isSel) DeadlinePrimary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (isSel) androidx.compose.foundation.BorderStroke(1.dp, DeadlinePrimary) else null
+                                    color = if (isSel) SecondaryBlue.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = if (isSel) androidx.compose.foundation.BorderStroke(1.dp, SecondaryBlue) else null
                                 ) {
                                     Text(
                                         text = "${hours.toInt()}h",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (isSel) DeadlinePrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (isSel) SecondaryBlue else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(vertical = 6.dp),
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                     )
@@ -759,7 +759,7 @@ fun AddEntryScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.FormatListBulleted, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.FormatListBulleted, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Step-by-Step Milestones", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
@@ -778,7 +778,7 @@ fun AddEntryScreen(
                                     modifier = Modifier.weight(1f),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(item, fontSize = 12.sp)
                                 }
@@ -863,7 +863,7 @@ fun AddEntryScreen(
                             .height(48.dp)
                             .testTag("btn_save_deadline"),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = DeadlinePrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = SecondaryBlue)
                     ) {
                         Icon(Icons.Default.Done, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -925,8 +925,8 @@ fun AddEntryScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = ShiftPrimary.copy(alpha = 0.08f)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, ShiftPrimary.copy(alpha = 0.3f))
+                    colors = CardDefaults.cardColors(containerColor = SuccessGreen.copy(alpha = 0.08f)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -937,7 +937,7 @@ fun AddEntryScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = ShiftPrimary
+                                    color = SuccessGreen
                                 ) {
                                     Text(
                                         text = shiftWorkplace.ifBlank { "WORKPLACE" },
@@ -968,7 +968,7 @@ fun AddEntryScreen(
 
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.LocationOn, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(13.dp))
+                            Icon(Icons.Default.LocationOn, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(13.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(shiftLocation.ifBlank { "Campus Location" }, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -985,7 +985,7 @@ fun AddEntryScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Workplace & Job Role", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ShiftPrimary)
+                        Text("Workplace & Job Role", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = SuccessGreen)
                         Spacer(modifier = Modifier.height(10.dp))
 
                         OutlinedTextField(
@@ -997,7 +997,7 @@ fun AddEntryScreen(
                             label = { Text("Workplace / Department *") },
                             placeholder = { Text("e.g. Science Library, Dining Hall, IT Helpdesk") },
                             isError = shiftWorkplaceError,
-                            supportingText = if (shiftWorkplaceError) { { Text("Workplace cannot be empty", color = AlertRed) } } else null,
+                            supportingText = if (shiftWorkplaceError) { { Text("Workplace cannot be empty", color = DangerRed) } } else null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("shift_workplace_input"),
@@ -1014,8 +1014,8 @@ fun AddEntryScreen(
                                 val isSelected = shiftWorkplace.equals(place, ignoreCase = true)
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (isSelected) ShiftPrimary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, ShiftPrimary) else null,
+                                    color = if (isSelected) SuccessGreen.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, SuccessGreen) else null,
                                     modifier = Modifier.clickable {
                                         shiftWorkplace = place
                                         if (place == "Campus Library") {
@@ -1034,7 +1034,7 @@ fun AddEntryScreen(
                                         text = place,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (isSelected) ShiftPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (isSelected) SuccessGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
@@ -1077,9 +1077,9 @@ fun AddEntryScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.AccessTime, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.AccessTime, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Shift Date & Hours Schedule", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ShiftPrimary)
+                            Text("Shift Date & Hours Schedule", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = SuccessGreen)
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -1089,7 +1089,7 @@ fun AddEntryScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .border(1.5.dp, ShiftPrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                .border(1.5.dp, SuccessGreen.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                                 .clickable {
                                     val cal = Calendar.getInstance().apply { timeInMillis = shiftDateEpochMs }
                                     DatePickerDialog(
@@ -1109,10 +1109,10 @@ fun AddEntryScreen(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
-                                Text("SHIFT DATE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ShiftPrimary)
+                                Text("SHIFT DATE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = formatEpochDate(shiftDateEpochMs, "EEEE, MMMM d, yyyy"),
@@ -1159,7 +1159,7 @@ fun AddEntryScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .border(1.5.dp, ShiftPrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, SuccessGreen.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                                     .clickable {
                                         TimePickerDialog(
                                             context,
@@ -1177,10 +1177,10 @@ fun AddEntryScreen(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("CLOCK IN (START)", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ShiftPrimary)
+                                    Text("CLOCK IN (START)", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.AccessTime, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.AccessTime, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(shiftStartTimeStr, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -1192,7 +1192,7 @@ fun AddEntryScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .border(1.5.dp, ShiftPrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, SuccessGreen.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                                     .clickable {
                                         TimePickerDialog(
                                             context,
@@ -1210,10 +1210,10 @@ fun AddEntryScreen(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("CLOCK OUT (END)", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ShiftPrimary)
+                                    Text("CLOCK OUT (END)", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.AccessTime, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.AccessTime, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(shiftEndTimeStr, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -1266,7 +1266,7 @@ fun AddEntryScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Compensation & Duration Calculator", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ShiftPrimary)
+                        Text("Compensation & Duration Calculator", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = SuccessGreen)
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1308,14 +1308,14 @@ fun AddEntryScreen(
                                         .weight(1f)
                                         .clickable { shiftUnpaidBreakMins = mins },
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (isSel) ShiftPrimary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (isSel) androidx.compose.foundation.BorderStroke(1.dp, ShiftPrimary) else null
+                                    color = if (isSel) SuccessGreen.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = if (isSel) androidx.compose.foundation.BorderStroke(1.dp, SuccessGreen) else null
                                 ) {
                                     Text(
                                         text = "${mins}m",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (isSel) ShiftPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (isSel) SuccessGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(vertical = 6.dp),
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                     )
@@ -1416,7 +1416,7 @@ fun AddEntryScreen(
                             .height(48.dp)
                             .testTag("btn_save_shift"),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ShiftPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen)
                     ) {
                         Icon(Icons.Default.Done, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -1475,8 +1475,8 @@ fun AddEntryScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = ExamPrimary.copy(alpha = 0.08f)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, ExamPrimary.copy(alpha = 0.3f))
+                    colors = CardDefaults.cardColors(containerColor = PrimaryOrange.copy(alpha = 0.08f)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryOrange.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -1486,7 +1486,7 @@ fun AddEntryScreen(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = ExamPrimary
+                                color = PrimaryOrange
                             ) {
                                 Text(
                                     text = exCourseCode.ifBlank { "COURSE" },
@@ -1500,7 +1500,7 @@ fun AddEntryScreen(
                                 text = "Weight: $exWeightage%",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = ExamPrimary
+                                color = PrimaryOrange
                             )
                         }
 
@@ -1538,7 +1538,7 @@ fun AddEntryScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Course & Exam Details", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ExamPrimary)
+                        Text("Course & Exam Details", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = PrimaryOrange)
                         Spacer(modifier = Modifier.height(10.dp))
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1593,9 +1593,9 @@ fun AddEntryScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = ExamPrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = PrimaryOrange, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Exam Date, Time & Duration", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ExamPrimary)
+                            Text("Exam Date, Time & Duration", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = PrimaryOrange)
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -1606,7 +1606,7 @@ fun AddEntryScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .border(1.5.dp, ExamPrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, PrimaryOrange.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                                     .clickable {
                                         val cal = Calendar.getInstance().apply { timeInMillis = exDateEpochMs }
                                         DatePickerDialog(
@@ -1626,7 +1626,7 @@ fun AddEntryScreen(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("EXAM DATE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ExamPrimary)
+                                    Text("EXAM DATE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(formatEpochDate(exDateEpochMs, "EEE, MMM d, yyyy"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -1637,7 +1637,7 @@ fun AddEntryScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .border(1.5.dp, ExamPrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, PrimaryOrange.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                                     .clickable {
                                         TimePickerDialog(
                                             context,
@@ -1655,7 +1655,7 @@ fun AddEntryScreen(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("START TIME", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ExamPrimary)
+                                    Text("START TIME", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(exStartTimeStr, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -1675,14 +1675,14 @@ fun AddEntryScreen(
                                         .weight(1f)
                                         .clickable { exDurationMins = mins },
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (isSel) ExamPrimary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (isSel) androidx.compose.foundation.BorderStroke(1.dp, ExamPrimary) else null
+                                    color = if (isSel) PrimaryOrange.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = if (isSel) androidx.compose.foundation.BorderStroke(1.dp, PrimaryOrange) else null
                                 ) {
                                     Text(
                                         text = "${mins}m",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (isSel) ExamPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (isSel) PrimaryOrange else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(vertical = 6.dp),
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                     )
@@ -1793,7 +1793,7 @@ fun AddEntryScreen(
                         .height(48.dp)
                         .testTag("btn_save_exam"),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ExamPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
                 ) {
                     Icon(Icons.Default.Done, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))

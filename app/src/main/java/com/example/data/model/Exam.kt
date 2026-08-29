@@ -30,7 +30,14 @@ enum class StudyStatus(val label: String, val progress: Float) {
     }
 }
 
-@Entity(tableName = "exams")
+@Entity(
+    tableName = "exams",
+    indices = [
+        androidx.room.Index(value = ["examDateEpochMs"]),
+        androidx.room.Index(value = ["isDeleted"]),
+        androidx.room.Index(value = ["courseCode"])
+    ]
+)
 data class ExamEntity(
     @PrimaryKey
     val id: String = UUID.randomUUID().toString(),

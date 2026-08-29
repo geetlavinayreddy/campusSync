@@ -1,0 +1,4 @@
+sed -i 's/onOpenSync: () -> Unit,/onOpenSync: () -> Unit,\n    onSwitchEcosystem: () -> Unit = {},/' /app/applet/app/src/main/java/com/example/ui/components/SearchableTopAppBar.kt
+
+sed -i '/\/\/ Search Button in TopAppBar/i \
+                        IconButton(\n                            onClick = onSwitchEcosystem,\n                            modifier = Modifier.testTag("top_bar_switch_ecosystem_btn")\n                        ) {\n                            Icon(\n                                imageVector = Icons.Default.Public,\n                                contentDescription = "Switch to Founder Network",\n                                tint = MaterialTheme.colorScheme.primary\n                            )\n                        }\n' /app/applet/app/src/main/java/com/example/ui/components/SearchableTopAppBar.kt

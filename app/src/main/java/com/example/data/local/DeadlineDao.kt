@@ -19,6 +19,15 @@ interface DeadlineDao {
     @Query("SELECT * FROM deadlines WHERE id = :id")
     suspend fun getDeadlineById(id: String): DeadlineEntity?
 
+    @Query("SELECT * FROM deadlines WHERE isDeleted = 0 AND courseCode = :courseCode ORDER BY dueDateEpochMs ASC")
+    fun getDeadlinesByCourse(courseCode: String): Flow<List<DeadlineEntity>>
+
+    @Query("SELECT * FROM deadlines WHERE isDeleted = 0 AND dueDateEpochMs BETWEEN :startEpochMs AND :endEpochMs ORDER BY dueDateEpochMs ASC")
+    fun getDeadlinesBetween(startEpochMs: Long, endEpochMs: Long): Flow<List<DeadlineEntity>>
+
+    @Query("SELECT * FROM deadlines WHERE isDeleted = 0 AND (title LIKE '%' || :query || '%' OR courseCode LIKE '%' || :query || '%' OR notes LIKE '%' || :query || '%') ORDER BY dueDateEpochMs ASC")
+    fun searchDeadlines(query: String): Flow<List<DeadlineEntity>>
+
     @Query("SELECT * FROM deadlines")
     suspend fun getAllForSync(): List<DeadlineEntity>
 

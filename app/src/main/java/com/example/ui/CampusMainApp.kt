@@ -52,7 +52,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,11 +66,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.remote.SyncState
+import com.example.ui.components.SearchableTopAppBar
 import com.example.ui.dialogs.CloudSyncDialog
 import com.example.ui.dialogs.DeadlineEditDialog
 import com.example.ui.dialogs.ExamEditDialog
 import com.example.ui.dialogs.ProfileDialog
+import com.example.ui.dialogs.QuickAddModalDialog
 import com.example.ui.dialogs.ShiftEditDialog
+import com.example.ui.theme.PrimaryOrange
+import androidx.compose.material3.ExtendedFloatingActionButton
 import com.example.ui.screens.AddEntryScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.DeadlinesScreen
@@ -78,9 +84,16 @@ import com.example.ui.screens.GpaCalculatorScreen
 import com.example.ui.screens.ShiftsScreen
 import com.example.ui.screens.SolverScreen
 import com.example.ui.screens.TimelineScreen
+import com.example.ui.screens.WorkspaceScreen
 import com.example.ui.viewmodel.AddEntryMode
 import com.example.ui.viewmodel.AppNavTab
 import com.example.ui.viewmodel.CampusViewModel
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddBox
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Timer
@@ -95,17 +108,23 @@ data class NavItem(
 @Composable
 fun CampusMainApp(
     viewModel: CampusViewModel = viewModel(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSwitchEcosystem: () -> Unit = {}
 ) {
     val selectedTab by viewModel.selectedTab.collectAsState()
     val deadlines by viewModel.allDeadlines.collectAsState()
     val exams by viewModel.allExams.collectAsState()
     val shifts by viewModel.allShifts.collectAsState()
     val userProfile by viewModel.userProfile.collectAsState()
+    val selectedBranch by viewModel.selectedBranch.collectAsState()
     val syncState by viewModel.syncState.collectAsState()
     val conflicts by viewModel.conflicts.collectAsState()
     val stats by viewModel.dashboardStats.collectAsState()
     val addEntryMode by viewModel.addEntryMode.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val categoryFilter by viewModel.categoryFilter.collectAsState()
+    val allIdeas by viewModel.allIdeas.collectAsState()
+    var isSearchActive by remember { mutableStateOf(false) }
 
     // Focus Timer State
     val timerTotalSeconds by viewModel.timerTotalSeconds.collectAsState()
@@ -134,6 +153,8 @@ fun CampusMainApp(
 
     val showSyncDialog by viewModel.showSyncDialog.collectAsState()
     val showProfileDialog by viewModel.showProfileDialog.collectAsState()
+    val showQuickAddDialog by viewModel.showQuickAddDialog.collectAsState()
+    val quickAddInitialTab by viewModel.quickAddInitialTab.collectAsState()
 
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -151,109 +172,56 @@ fun CampusMainApp(
     }
 
     val navItems = listOf(
-        NavItem(AppNavTab.DASHBOARD, "Overview", Icons.Default.Dashboard),
+        NavItem(AppNavTab.DASHBOARD, "Home", Icons.Default.Home),
         NavItem(AppNavTab.DEADLINES, "Deadlines", Icons.Default.Assignment),
-        NavItem(AppNavTab.ADD_ENTRY, "+ Add", Icons.Default.AddCircle),
-        NavItem(AppNavTab.EXAMS, "Exams", Icons.Default.School),
-        NavItem(AppNavTab.SHIFTS, "Shifts", Icons.Default.Work),
-        NavItem(AppNavTab.SCHEDULE, "Timeline", Icons.Default.Timeline),
-        NavItem(AppNavTab.FOCUS, "Focus", Icons.Default.Timer),
-        NavItem(AppNavTab.SOLVER, "Solver", Icons.Default.Engineering)
+        NavItem(AppNavTab.SCHEDULE, "Schedules", Icons.Default.CalendarMonth),
+        NavItem(AppNavTab.SHIFTS, "Job Shifts", Icons.Default.Work),
+        NavItem(AppNavTab.WORKSPACE, "Tools", Icons.Default.Build)
     )
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "Campus",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Sync",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = { viewModel.openProfileDialog() },
-                        modifier = Modifier.testTag("top_bar_profile_btn")
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Profile",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                },
-                actions = {
-                    // Quick Add Entry action
-                    IconButton(
-                        onClick = { viewModel.openAddEntry(AddEntryMode.DEADLINE) },
-                        modifier = Modifier.testTag("top_bar_quick_add_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AddCircle,
-                            contentDescription = "Add New Deliverable or Shift",
-                            tint = if (selectedTab == AppNavTab.ADD_ENTRY) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    // GPA & Grade Target Solver quick action
-                    IconButton(
-                        onClick = { viewModel.selectTab(AppNavTab.GPA_CALC) },
-                        modifier = Modifier.testTag("top_bar_gpa_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Calculate,
-                            contentDescription = "GPA Solver",
-                            tint = if (selectedTab == AppNavTab.GPA_CALC) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    // Multi-Device Cloud Sync action button with badge
-                    IconButton(
-                        onClick = { viewModel.openSyncDialog() },
-                        modifier = Modifier.testTag("top_bar_sync_btn")
-                    ) {
-                        BadgedBox(badge = {
-                            if (syncState is SyncState.Syncing) {
-                                Badge(containerColor = MaterialTheme.colorScheme.primary)
-                            } else if (conflicts.isNotEmpty()) {
-                                Badge(containerColor = MaterialTheme.colorScheme.error)
-                            }
-                        }) {
-                            Icon(
-                                imageVector = when (syncState) {
-                                    is SyncState.Syncing -> Icons.Default.Sync
-                                    else -> Icons.Default.CloudDone
-                                },
-                                contentDescription = "Sync",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+            SearchableTopAppBar(
+                searchQuery = searchQuery,
+                onSearchQueryChange = { viewModel.setSearchQuery(it) },
+                selectedCategory = categoryFilter,
+                onCategoryChange = { viewModel.setCategoryFilter(it) },
+                isSearchActive = isSearchActive,
+                onSearchActiveChange = { isSearchActive = it },
+                onOpenProfile = { viewModel.openProfileDialog() },
+                onOpenAddEntry = { viewModel.openQuickAddDialog("DEADLINE") },
+                onOpenGpaCalc = { viewModel.selectTab(AppNavTab.GPA_CALC) },
+                onOpenSync = { viewModel.openSyncDialog() },
+                onSwitchEcosystem = onSwitchEcosystem,
+                syncState = syncState,
+                conflicts = conflicts,
+                selectedTab = selectedTab
             )
+        },
+        floatingActionButton = {
+            if (selectedTab != AppNavTab.ADD_ENTRY) {
+                ExtendedFloatingActionButton(
+                    onClick = { viewModel.openQuickAddDialog("DEADLINE") },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Quick Add",
+                            tint = Color.White
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = "Quick Add",
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    },
+                    containerColor = PrimaryOrange,
+                    contentColor = Color.White,
+                    modifier = Modifier.testTag("fab_quick_add")
+                )
+            }
         },
         bottomBar = {
             NavigationBar(
@@ -272,9 +240,13 @@ fun CampusMainApp(
                                     Badge(containerColor = MaterialTheme.colorScheme.error) {
                                         Text("${stats.urgentDeadlinesCount}")
                                     }
-                                } else if (item.tab == AppNavTab.SOLVER && conflicts.isNotEmpty()) {
+                                } else if (item.tab == AppNavTab.SCHEDULE && conflicts.isNotEmpty()) {
                                     Badge(containerColor = MaterialTheme.colorScheme.error) {
                                         Text("${conflicts.size}")
+                                    }
+                                } else if (item.tab == AppNavTab.SHIFTS && stats.weeklyShiftsCount > 0) {
+                                    Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                                        Text("${stats.weeklyShiftsCount}")
                                     }
                                 }
                             }) {
@@ -285,6 +257,7 @@ fun CampusMainApp(
                                 )
                             }
                         },
+                        alwaysShowLabel = false,
                         label = {
                             Text(
                                 text = item.label,
@@ -321,10 +294,14 @@ fun CampusMainApp(
                         shifts = shifts,
                         conflicts = conflicts,
                         userProfile = userProfile,
+                        selectedBranch = selectedBranch,
+                        searchQuery = searchQuery,
+                        categoryFilter = categoryFilter,
+                        onSwitchBranch = { viewModel.switchBranch(it) },
                         onNavigateTab = { viewModel.selectTab(it) },
-                        onAddDeadline = { viewModel.openAddEntry(AddEntryMode.DEADLINE) },
+                        onAddDeadline = { viewModel.openQuickAddDialog("DEADLINE") },
                         onAddExam = { viewModel.openAddEntry(AddEntryMode.EXAM) },
-                        onAddShift = { viewModel.openAddEntry(AddEntryMode.SHIFT) },
+                        onAddShift = { viewModel.openQuickAddDialog("SHIFT") },
                         onToggleDeadline = { viewModel.toggleDeadlineStatus(it) },
                         onOpenSync = { viewModel.openSyncDialog() },
                         onOpenProfile = { viewModel.openProfileDialog() },
@@ -334,10 +311,13 @@ fun CampusMainApp(
                     )
                     AppNavTab.DEADLINES -> DeadlinesScreen(
                         deadlines = deadlines,
-                        onAddDeadline = { viewModel.openAddEntry(AddEntryMode.DEADLINE) },
+                        externalSearchQuery = searchQuery,
+                        categoryFilter = categoryFilter,
+                        onAddDeadline = { viewModel.openQuickAddDialog("DEADLINE") },
                         onEditDeadline = { viewModel.openEditDeadline(it) },
                         onDeleteDeadline = { viewModel.deleteDeadline(it) },
-                        onToggleDeadline = { viewModel.toggleDeadlineStatus(it) }
+                        onToggleDeadline = { viewModel.toggleDeadlineStatus(it) },
+                        onImportToCalendar = { viewModel.importDeadlineToCalendar(it) }
                     )
                     AppNavTab.EXAMS -> ExamsScreen(
                         exams = exams,
@@ -348,7 +328,7 @@ fun CampusMainApp(
                     )
                     AppNavTab.SHIFTS -> ShiftsScreen(
                         shifts = shifts,
-                        onAddShift = { viewModel.openAddEntry(AddEntryMode.SHIFT) },
+                        onAddShift = { viewModel.openQuickAddDialog("SHIFT") },
                         onEditShift = { viewModel.openEditShift(it) },
                         onDeleteShift = { viewModel.deleteShift(it) },
                         onUpdateShiftStatus = { id, status -> viewModel.updateShiftStatus(id, status) }
@@ -401,15 +381,10 @@ fun CampusMainApp(
                         onUpdateCourse = { viewModel.updateGpaCourse(it) },
                         onDeleteCourse = { viewModel.deleteGpaCourse(it) }
                     )
-                    AppNavTab.SOLVER -> SolverScreen(
-                        deadlines = deadlines,
-                        exams = exams,
-                        shifts = shifts,
-                        conflicts = conflicts,
-                        userProfile = userProfile,
-                        onOpenSyncDialog = { viewModel.openSyncDialog() },
-                        onApplyMilestones = { id, list -> viewModel.applyMilestonesToDeadline(id, list) },
-                        onGenerateMilestones = { c, t, p -> viewModel.generateMilestones(c, t, p) }
+                    AppNavTab.WORKSPACE -> WorkspaceScreen(
+                        ideas = allIdeas,
+                        onSaveIdea = { viewModel.saveIdea(it) },
+                        onDeleteIdea = { viewModel.deleteIdea(it) }
                     )
                 }
             }
@@ -450,6 +425,8 @@ fun CampusMainApp(
                 onSyncNow = { key -> viewModel.triggerCloudSync(key) },
                 onUpdateSyncKey = { key -> viewModel.updateSyncKey(key) },
                 onExportJson = { callback -> viewModel.exportWorkspace(callback) },
+                onExportDeadlinesCsv = { callback -> viewModel.exportDeadlinesToCsv(callback) },
+                onExportShiftsCsv = { callback -> viewModel.exportShiftsToCsv(callback) },
                 onImportJson = { json, cb -> viewModel.importWorkspace(json, cb) }
             )
         }
@@ -459,6 +436,17 @@ fun CampusMainApp(
                 initialProfile = userProfile,
                 onDismiss = { viewModel.closeProfileDialog() },
                 onSave = { viewModel.saveProfile(it) }
+            )
+        }
+
+        if (showQuickAddDialog) {
+            val defaultRate = userProfile?.defaultHourlyRate ?: 17.50
+            QuickAddModalDialog(
+                initialTab = quickAddInitialTab,
+                defaultHourlyWage = defaultRate,
+                onDismiss = { viewModel.closeQuickAddDialog() },
+                onSaveDeadline = { viewModel.saveQuickDeadline(it) },
+                onSaveShift = { viewModel.saveQuickShift(it) }
             )
         }
     }

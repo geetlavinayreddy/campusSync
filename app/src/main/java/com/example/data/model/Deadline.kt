@@ -43,7 +43,14 @@ enum class AssignmentType(val label: String) {
     }
 }
 
-@Entity(tableName = "deadlines")
+@Entity(
+    tableName = "deadlines",
+    indices = [
+        androidx.room.Index(value = ["dueDateEpochMs"]),
+        androidx.room.Index(value = ["isDeleted", "status"]),
+        androidx.room.Index(value = ["courseCode"])
+    ]
+)
 data class DeadlineEntity(
     @PrimaryKey
     val id: String = UUID.randomUUID().toString(),

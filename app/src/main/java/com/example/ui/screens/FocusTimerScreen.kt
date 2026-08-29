@@ -59,9 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.DeadlineEntity
 import com.example.data.model.ExamEntity
-import com.example.ui.theme.DeadlinePrimary
-import com.example.ui.theme.ExamPrimary
-import com.example.ui.theme.ShiftPrimary
+import com.example.ui.theme.SecondaryBlue
+import com.example.ui.theme.PrimaryOrange
+import com.example.ui.theme.SuccessGreen
 
 @Composable
 fun FocusTimerScreen(
@@ -100,7 +100,7 @@ fun FocusTimerScreen(
     val linkedDeadline = deadlines.find { it.id == linkedDeadlineId }
     val linkedExam = exams.find { it.id == linkedExamId }
 
-    val activePrimaryColor = if (isBreak) ShiftPrimary else DeadlinePrimary
+    val activePrimaryColor = if (isBreak) SuccessGreen else SecondaryBlue
 
     LazyColumn(
         modifier = modifier
@@ -354,13 +354,13 @@ fun FocusTimerScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(DeadlinePrimary.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
+                                .background(SecondaryBlue.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
                                 .padding(10.dp)
                         ) {
-                            Icon(Icons.Default.Assignment, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Assignment, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
-                                Text("${linkedDeadline.courseCode} • ${linkedDeadline.submissionPlatform}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DeadlinePrimary)
+                                Text("${linkedDeadline.courseCode} • ${linkedDeadline.submissionPlatform}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
                                 Text(linkedDeadline.title, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             }
                         }
@@ -369,13 +369,13 @@ fun FocusTimerScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(ExamPrimary.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
+                                .background(PrimaryOrange.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
                                 .padding(10.dp)
                         ) {
-                            Icon(Icons.Default.School, contentDescription = null, tint = ExamPrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.School, contentDescription = null, tint = PrimaryOrange, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
-                                Text("${linkedExam.courseCode} • Exam Prep", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ExamPrimary)
+                                Text("${linkedExam.courseCode} • Exam Prep", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                                 Text(linkedExam.title, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             }
                         }
@@ -453,12 +453,12 @@ fun FocusTimerScreen(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
-                    color = ShiftPrimary.copy(alpha = 0.1f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, ShiftPrimary.copy(alpha = 0.3f))
+                    color = SuccessGreen.copy(alpha = 0.1f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Completed Blocks", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -467,7 +467,7 @@ fun FocusTimerScreen(
                             text = "$completedSessions sessions",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = ShiftPrimary
+                            color = SuccessGreen
                         )
                     }
                 }
@@ -475,12 +475,12 @@ fun FocusTimerScreen(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
-                    color = DeadlinePrimary.copy(alpha = 0.1f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DeadlinePrimary.copy(alpha = 0.3f))
+                    color = SecondaryBlue.copy(alpha = 0.1f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, SecondaryBlue.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Timer, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Timer, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Total Deep Work", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -489,7 +489,7 @@ fun FocusTimerScreen(
                             text = "${totalFocusMinutes} mins",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = DeadlinePrimary
+                            color = SecondaryBlue
                         )
                     }
                 }

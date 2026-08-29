@@ -1,0 +1,2 @@
+sed -i 's/fun AxenMainApp()/fun AxenMainApp(onSwitchEcosystem: () -> Unit = {})/' /app/applet/app/src/main/java/com/example/ui/axen/AxenApp.kt
+sed -i '/IconButton(onClick = { \/\* Search \*\/ }) {/i \                    IconButton(onClick = onSwitchEcosystem) {\n                        Icon(Icons.Default.School, contentDescription = "Academic Tools", tint = TextPrimary)\n                    }' /app/applet/app/src/main/java/com/example/ui/axen/AxenApp.kt

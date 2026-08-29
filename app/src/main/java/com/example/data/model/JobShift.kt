@@ -17,7 +17,14 @@ enum class ShiftStatus(val label: String) {
     }
 }
 
-@Entity(tableName = "job_shifts")
+@Entity(
+    tableName = "job_shifts",
+    indices = [
+        androidx.room.Index(value = ["shiftDateEpochMs"]),
+        androidx.room.Index(value = ["isDeleted"]),
+        androidx.room.Index(value = ["workplaceName"])
+    ]
+)
 data class JobShiftEntity(
     @PrimaryKey
     val id: String = UUID.randomUUID().toString(),

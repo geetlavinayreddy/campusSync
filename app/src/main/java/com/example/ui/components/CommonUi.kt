@@ -37,16 +37,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.DeadlinePriority
-import com.example.ui.theme.AlertAmber
-import com.example.ui.theme.AlertAmberContainer
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.AlertRedContainer
-import com.example.ui.theme.DeadlinePrimary
-import com.example.ui.theme.ExamPrimary
-import com.example.ui.theme.PriorityHigh
-import com.example.ui.theme.PriorityLow
-import com.example.ui.theme.PriorityMedium
-import com.example.ui.theme.ShiftPrimary
+import com.example.ui.theme.WarningYellow
+import com.example.ui.theme.DarkSecondary
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.DarkSecondary
+import com.example.ui.theme.SecondaryBlue
+import com.example.ui.theme.PrimaryOrange
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.SuccessGreen
+import com.example.ui.theme.WarningYellow
+import com.example.ui.theme.SuccessGreen
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -54,10 +54,10 @@ import java.util.Locale
 @Composable
 fun PriorityBadge(priority: String, modifier: Modifier = Modifier) {
     val (color, bgColor, text) = when (priority.uppercase()) {
-        "URGENT" -> Triple(AlertRed, AlertRedContainer, "URGENT")
-        "HIGH" -> Triple(PriorityHigh, Color(0xFFFEE2E2), "HIGH")
-        "MEDIUM" -> Triple(PriorityMedium, Color(0xFFFEF3C7), "MEDIUM")
-        else -> Triple(PriorityLow, Color(0xFFD1FAE5), "LOW")
+        "URGENT" -> Triple(DangerRed, DarkSecondary, "URGENT")
+        "HIGH" -> Triple(DangerRed, Color(0xFFFEE2E2), "HIGH")
+        "MEDIUM" -> Triple(WarningYellow, Color(0xFFFEF3C7), "MEDIUM")
+        else -> Triple(SuccessGreen, Color(0xFFD1FAE5), "LOW")
     }
 
     Box(
@@ -79,10 +79,10 @@ fun PriorityBadge(priority: String, modifier: Modifier = Modifier) {
 @Composable
 fun StatusPill(status: String, modifier: Modifier = Modifier) {
     val (color, text) = when (status.uppercase()) {
-        "COMPLETED" -> Pair(ShiftPrimary, "Completed")
-        "IN_PROGRESS" -> Pair(DeadlinePrimary, "In Progress")
-        "SCHEDULED" -> Pair(DeadlinePrimary, "Scheduled")
-        "SWAP_OFFERED" -> Pair(AlertAmber, "Swap Requested")
+        "COMPLETED" -> Pair(SuccessGreen, "Completed")
+        "IN_PROGRESS" -> Pair(SecondaryBlue, "In Progress")
+        "SCHEDULED" -> Pair(SecondaryBlue, "Scheduled")
+        "SWAP_OFFERED" -> Pair(WarningYellow, "Swap Requested")
         "CANCELLED" -> Pair(Color(0xFF64748B), "Cancelled")
         else -> Pair(Color(0xFF64748B), "Pending")
     }
@@ -121,11 +121,11 @@ fun UrgencyBadge(dueDateEpochMs: Long, modifier: Modifier = Modifier) {
     val diffDays = diffMs / (1000 * 60 * 60 * 24)
 
     val (text, color, bgColor) = when {
-        diffMs < 0 -> Triple("OVERDUE", AlertRed, AlertRedContainer)
-        diffHours <= 12 -> Triple("Due in ${diffHours.coerceAtLeast(1)}h", AlertRed, AlertRedContainer)
-        diffDays == 0L -> Triple("Due Today", AlertAmber, AlertAmberContainer)
-        diffDays == 1L -> Triple("Due Tomorrow", AlertAmber, AlertAmberContainer)
-        diffDays < 7 -> Triple("Due in ${diffDays}d", DeadlinePrimary, Color(0xFFEEF2FF))
+        diffMs < 0 -> Triple("OVERDUE", DangerRed, DarkSecondary)
+        diffHours <= 12 -> Triple("Due in ${diffHours.coerceAtLeast(1)}h", DangerRed, DarkSecondary)
+        diffDays == 0L -> Triple("Due Today", WarningYellow, DarkSecondary)
+        diffDays == 1L -> Triple("Due Tomorrow", WarningYellow, DarkSecondary)
+        diffDays < 7 -> Triple("Due in ${diffDays}d", SecondaryBlue, Color(0xFFEEF2FF))
         else -> Triple("In ${diffDays}d", Color(0xFF64748B), Color(0xFFF1F5F9))
     }
 
@@ -253,7 +253,7 @@ fun DashboardDeadlineItem(
                 Icon(
                     imageVector = if (isCompleted) Icons.Default.CheckCircle else androidx.compose.material.icons.Icons.Default.Schedule,
                     contentDescription = null,
-                    tint = if (isCompleted) Color(0xFF059669) else DeadlinePrimary,
+                    tint = if (isCompleted) Color(0xFF059669) else SecondaryBlue,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -264,7 +264,7 @@ fun DashboardDeadlineItem(
                         text = deadline.courseCode,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = DeadlinePrimary
+                        color = SecondaryBlue
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     PlatformBadge(platformName = deadline.submissionPlatform)

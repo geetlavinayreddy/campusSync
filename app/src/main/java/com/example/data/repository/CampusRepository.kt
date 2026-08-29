@@ -7,7 +7,9 @@ import com.example.data.model.DeadlineStatus
 import com.example.data.model.ExamEntity
 import com.example.data.model.JobShiftEntity
 import com.example.data.model.ShiftStatus
+import com.example.data.model.TaskEntity
 import com.example.data.model.UserProfileEntity
+import com.example.data.model.IdeaEntity
 import com.example.data.remote.SyncManager
 import com.example.data.remote.SyncState
 import kotlinx.coroutines.CoroutineScope
@@ -37,14 +39,27 @@ class CampusRepository(
     private val syncManager: SyncManager,
     private val scope: CoroutineScope
 ) {
+    val taskRepository: ITaskRepository = TaskRepository(database.taskDao())
+
     val allDeadlines: Flow<List<DeadlineEntity>> = database.deadlineDao().getAllActiveDeadlines()
     val pendingDeadlines: Flow<List<DeadlineEntity>> = database.deadlineDao().getPendingDeadlines()
+    val allTasks: Flow<List<TaskEntity>> = taskRepository.allTasks
+    val pendingTasks: Flow<List<TaskEntity>> = taskRepository.pendingTasks
     val allExams: Flow<List<ExamEntity>> = database.examDao().getAllActiveExams()
     val allShifts: Flow<List<JobShiftEntity>> = database.jobShiftDao().getAllActiveShifts()
     val userProfile: Flow<UserProfileEntity?> = database.userProfileDao().getUserProfileFlow()
+    val allIdeas: Flow<List<IdeaEntity>> = database.ideaDao().getAllIdeas()
 
     private val _syncState = MutableStateFlow<SyncState>(SyncState.Idle)
     val syncState: StateFlow<SyncState> = _syncState.asStateFlow()
+
+    suspend fun saveIdea(idea: IdeaEntity) {
+        database.ideaDao().insertIdea(idea)
+    }
+
+    suspend fun deleteIdea(idea: IdeaEntity) {
+        database.ideaDao().deleteIdea(idea)
+    }
 
     fun triggerSync(customKey: String? = null) {
         scope.launch(Dispatchers.IO) {
@@ -63,10 +78,18 @@ class CampusRepository(
         }
     }
 
-    // Deadlines CRUD
+    // Deadlines & Tasks CRUD
     suspend fun saveDeadline(deadline: DeadlineEntity) {
         val updated = deadline.copy(updatedAtEpochMs = System.currentTimeMillis())
         database.deadlineDao().insertDeadline(updated)
+        // Keep task table in sync
+        taskRepository.saveTask(TaskEntity.fromDeadline(updated))
+        autoSyncIfEnabled()
+    }
+
+    suspend fun saveTask(task: TaskEntity) {
+        taskRepository.saveTask(task)
+        database.deadlineDao().insertDeadline(task.toDeadlineEntity())
         autoSyncIfEnabled()
     }
 
@@ -77,11 +100,13 @@ class CampusRepository(
             DeadlineStatus.COMPLETED.name
         }
         database.deadlineDao().updateStatus(deadline.id, newStatus, System.currentTimeMillis())
+        taskRepository.toggleTaskCompleted(TaskEntity.fromDeadline(deadline))
         autoSyncIfEnabled()
     }
 
     suspend fun deleteDeadline(id: String) {
         database.deadlineDao().softDelete(id, System.currentTimeMillis())
+        taskRepository.deleteTask(id)
         autoSyncIfEnabled()
     }
 

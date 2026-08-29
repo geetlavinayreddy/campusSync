@@ -61,11 +61,11 @@ import com.example.ui.components.PriorityBadge
 import com.example.ui.components.StatusPill
 import com.example.ui.components.formatEpochDate
 import com.example.ui.components.formatEpochTime
-import com.example.ui.theme.AlertAmber
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.DeadlinePrimary
-import com.example.ui.theme.ExamPrimary
-import com.example.ui.theme.ShiftPrimary
+import com.example.ui.theme.WarningYellow
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.SecondaryBlue
+import com.example.ui.theme.PrimaryOrange
+import com.example.ui.theme.SuccessGreen
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -371,15 +371,15 @@ fun WeeklyGridContent(
                             if (day.conflicts.isNotEmpty()) {
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = AlertRed.copy(alpha = 0.15f)
+                                    color = DangerRed.copy(alpha = 0.15f)
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
-                                        Icon(Icons.Default.Warning, contentDescription = null, tint = AlertRed, modifier = Modifier.size(12.dp))
+                                        Icon(Icons.Default.Warning, contentDescription = null, tint = DangerRed, modifier = Modifier.size(12.dp))
                                         Spacer(modifier = Modifier.width(3.dp))
-                                        Text("Collision Alert", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = AlertRed)
+                                        Text("Collision Alert", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = DangerRed)
                                     }
                                 }
                             }
@@ -401,8 +401,8 @@ fun WeeklyGridContent(
                                 day.shifts.forEach { shift ->
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = ShiftPrimary.copy(alpha = 0.12f),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, ShiftPrimary.copy(alpha = 0.4f)),
+                                        color = SuccessGreen.copy(alpha = 0.12f),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.4f)),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable { onEditShift(shift) }
@@ -413,11 +413,11 @@ fun WeeklyGridContent(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Default.Work, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(14.dp))
+                                                Icon(Icons.Default.Work, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(14.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
-                                                Text(shift.workplaceName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ShiftPrimary)
+                                                Text(shift.workplaceName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
                                             }
-                                            Text("${shift.startTime} - ${shift.endTime}", fontSize = 11.sp, color = ShiftPrimary)
+                                            Text("${shift.startTime} - ${shift.endTime}", fontSize = 11.sp, color = SuccessGreen)
                                         }
                                     }
                                 }
@@ -426,8 +426,8 @@ fun WeeklyGridContent(
                                 day.exams.forEach { exam ->
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = ExamPrimary.copy(alpha = 0.12f),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, ExamPrimary.copy(alpha = 0.4f)),
+                                        color = PrimaryOrange.copy(alpha = 0.12f),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryOrange.copy(alpha = 0.4f)),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable { onEditExam(exam) }
@@ -438,11 +438,11 @@ fun WeeklyGridContent(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Default.School, contentDescription = null, tint = ExamPrimary, modifier = Modifier.size(14.dp))
+                                                Icon(Icons.Default.School, contentDescription = null, tint = PrimaryOrange, modifier = Modifier.size(14.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
-                                                Text("${exam.courseCode}: ${exam.title}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ExamPrimary)
+                                                Text("${exam.courseCode}: ${exam.title}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                                             }
-                                            Text(exam.startTimeString, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ExamPrimary)
+                                            Text(exam.startTimeString, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                                         }
                                     }
                                 }
@@ -451,8 +451,8 @@ fun WeeklyGridContent(
                                 day.deadlines.forEach { deadline ->
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = DeadlinePrimary.copy(alpha = 0.08f),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, DeadlinePrimary.copy(alpha = 0.3f)),
+                                        color = SecondaryBlue.copy(alpha = 0.08f),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, SecondaryBlue.copy(alpha = 0.3f)),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable { onEditDeadline(deadline) }
@@ -463,7 +463,7 @@ fun WeeklyGridContent(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Default.Assignment, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(14.dp))
+                                                Icon(Icons.Default.Assignment, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(14.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text("${deadline.courseCode}: ${deadline.title}", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                                             }
@@ -562,8 +562,8 @@ fun TimelineDeadlineCard(deadline: DeadlineEntity, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .testTag("timeline_deadline_${deadline.id}"),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = DeadlinePrimary.copy(alpha = 0.05f)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DeadlinePrimary.copy(alpha = 0.3f))
+        colors = CardDefaults.cardColors(containerColor = SecondaryBlue.copy(alpha = 0.05f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, SecondaryBlue.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -573,15 +573,15 @@ fun TimelineDeadlineCard(deadline: DeadlineEntity, onClick: () -> Unit) {
                 modifier = Modifier
                     .size(28.dp)
                     .clip(CircleShape)
-                    .background(DeadlinePrimary.copy(alpha = 0.15f)),
+                    .background(SecondaryBlue.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Assignment, contentDescription = null, tint = DeadlinePrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Assignment, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(16.dp))
             }
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(deadline.courseCode, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DeadlinePrimary)
+                    Text(deadline.courseCode, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
                     Spacer(modifier = Modifier.width(6.dp))
                     PlatformBadge(platformName = deadline.submissionPlatform)
                 }
@@ -601,8 +601,8 @@ fun TimelineExamCard(exam: ExamEntity, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .testTag("timeline_exam_${exam.id}"),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = ExamPrimary.copy(alpha = 0.05f)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, ExamPrimary.copy(alpha = 0.3f))
+        colors = CardDefaults.cardColors(containerColor = PrimaryOrange.copy(alpha = 0.05f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryOrange.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -612,21 +612,21 @@ fun TimelineExamCard(exam: ExamEntity, onClick: () -> Unit) {
                 modifier = Modifier
                     .size(28.dp)
                     .clip(CircleShape)
-                    .background(ExamPrimary.copy(alpha = 0.15f)),
+                    .background(PrimaryOrange.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.School, contentDescription = null, tint = ExamPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.School, contentDescription = null, tint = PrimaryOrange, modifier = Modifier.size(16.dp))
             }
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("${exam.courseCode} • EXAM", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ExamPrimary)
+                Text("${exam.courseCode} • EXAM", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(exam.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 if (exam.location.isNotBlank()) {
                     Text(exam.location, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Text(exam.startTimeString, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ExamPrimary)
+            Text(exam.startTimeString, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
         }
     }
 }
@@ -639,8 +639,8 @@ fun TimelineShiftCard(shift: JobShiftEntity, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .testTag("timeline_shift_${shift.id}"),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = ShiftPrimary.copy(alpha = 0.05f)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, ShiftPrimary.copy(alpha = 0.3f))
+        colors = CardDefaults.cardColors(containerColor = SuccessGreen.copy(alpha = 0.05f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -650,18 +650,18 @@ fun TimelineShiftCard(shift: JobShiftEntity, onClick: () -> Unit) {
                 modifier = Modifier
                     .size(28.dp)
                     .clip(CircleShape)
-                    .background(ShiftPrimary.copy(alpha = 0.15f)),
+                    .background(SuccessGreen.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Work, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Work, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
             }
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(shift.workplaceName, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ShiftPrimary)
+                Text(shift.workplaceName, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text("${shift.startTime} - ${shift.endTime} (${shift.durationHours}h)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("+$${String.format("%.2f", shift.totalEarnings)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ShiftPrimary)
+            Text("+$${String.format("%.2f", shift.totalEarnings)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
         }
     }
 }

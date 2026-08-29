@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -77,6 +79,8 @@ fun CloudSyncDialog(
     onSyncNow: (String) -> Unit,
     onUpdateSyncKey: (String) -> Unit,
     onExportJson: ((String) -> Unit) -> Unit,
+    onExportDeadlinesCsv: ((String) -> Unit) -> Unit,
+    onExportShiftsCsv: ((String) -> Unit) -> Unit,
     onImportJson: (String, (Boolean, String) -> Unit) -> Unit
 ) {
     val context = LocalContext.current
@@ -307,6 +311,46 @@ fun CloudSyncDialog(
                         Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Export JSON")
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            onExportDeadlinesCsv { csv ->
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                val clip = ClipData.newPlainText("Deadlines CSV", csv)
+                                clipboard.setPrimaryClip(clip)
+                                Toast.makeText(context, "Deadlines CSV copied to clipboard!", Toast.LENGTH_LONG).show()
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("export_deadlines_csv_btn"),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Default.Assignment, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Export Deadlines")
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            onExportShiftsCsv { csv ->
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                val clip = ClipData.newPlainText("Shifts CSV", csv)
+                                clipboard.setPrimaryClip(clip)
+                                Toast.makeText(context, "Shifts CSV copied to clipboard!", Toast.LENGTH_LONG).show()
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("export_shifts_csv_btn"),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Default.Work, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Export Shifts")
                     }
 
                     OutlinedButton(

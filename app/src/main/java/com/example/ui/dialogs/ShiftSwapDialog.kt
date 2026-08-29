@@ -50,8 +50,8 @@ import com.example.data.model.JobShiftEntity
 import com.example.data.model.ShiftStatus
 import com.example.data.repository.ScheduleConflict
 import com.example.ui.components.formatEpochDate
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.AlertRedContainer
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.DarkSecondary
 
 @Composable
 fun ShiftSwapDialog(
@@ -95,10 +95,10 @@ fun ShiftSwapDialog(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(AlertRedContainer),
+                                .background(DarkSecondary),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.PublishedWithChanges, contentDescription = null, tint = AlertRed)
+                            Icon(Icons.Default.PublishedWithChanges, contentDescription = null, tint = DangerRed)
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
@@ -116,7 +116,7 @@ fun ShiftSwapDialog(
                 // Conflict summary
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = AlertRedContainer.copy(alpha = 0.5f),
+                    color = DarkSecondary.copy(alpha = 0.5f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {

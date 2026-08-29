@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Clear
@@ -67,7 +68,7 @@ import com.example.ui.components.PriorityBadge
 import com.example.ui.components.UrgencyBadge
 import com.example.ui.components.formatEpochDate
 import com.example.ui.components.formatEpochTime
-import com.example.ui.theme.DeadlinePrimary
+import com.example.ui.theme.SecondaryBlue
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -77,9 +78,12 @@ fun DeadlinesScreen(
     onEditDeadline: (DeadlineEntity) -> Unit,
     onDeleteDeadline: (String) -> Unit,
     onToggleDeadline: (DeadlineEntity) -> Unit,
+    onImportToCalendar: (DeadlineEntity) -> Unit,
+    externalSearchQuery: String = "",
+    categoryFilter: String = "ALL",
     modifier: Modifier = Modifier
 ) {
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by remember(externalSearchQuery) { mutableStateOf(externalSearchQuery) }
     var selectedPlatformFilter by remember { mutableStateOf("ALL") }
     var selectedStatusFilter by remember { mutableStateOf("PENDING") }
 
@@ -87,10 +91,16 @@ fun DeadlinesScreen(
     val statusOptions = listOf("PENDING", "ALL", "COMPLETED", "URGENT")
 
     val filteredDeadlines = deadlines.filter { item ->
-        val matchesSearch = searchQuery.isBlank() ||
-                item.title.contains(searchQuery, ignoreCase = true) ||
-                item.courseCode.contains(searchQuery, ignoreCase = true) ||
-                item.notes.contains(searchQuery, ignoreCase = true)
+        val query = if (searchQuery.isNotBlank()) searchQuery else externalSearchQuery
+        val matchesSearch = query.isBlank() ||
+                item.title.contains(query, ignoreCase = true) ||
+                item.courseCode.contains(query, ignoreCase = true) ||
+                item.notes.contains(query, ignoreCase = true) ||
+                item.type.contains(query, ignoreCase = true)
+
+        val matchesCategory = if (categoryFilter == "ALL" || categoryFilter.isBlank()) true else {
+            item.type.equals(categoryFilter, ignoreCase = true)
+        }
 
         val matchesPlatform = if (selectedPlatformFilter == "ALL") true else {
             item.submissionPlatform.contains(selectedPlatformFilter, ignoreCase = true)
@@ -103,31 +113,18 @@ fun DeadlinesScreen(
             else -> true
         }
 
-        matchesSearch && matchesPlatform && matchesStatus
+        matchesSearch && matchesCategory && matchesPlatform && matchesStatus
     }.sortedWith(
         compareBy<DeadlineEntity> { it.status == DeadlineStatus.COMPLETED.name }
             .thenBy { it.dueDateEpochMs }
     )
 
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddDeadline,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = Color.White,
-                modifier = Modifier.testTag("fab_add_deadline")
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Deadline")
-            }
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(8.dp))
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+    ) {
+        Spacer(modifier = Modifier.height(8.dp))
 
             // Search Bar
             OutlinedTextField(
@@ -190,10 +187,10 @@ fun DeadlinesScreen(
                     val isSelected = selectedPlatformFilter == plat
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = if (isSelected) DeadlinePrimary.copy(alpha = 0.15f) else Color.Transparent,
+                        color = if (isSelected) SecondaryBlue.copy(alpha = 0.15f) else Color.Transparent,
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            if (isSelected) DeadlinePrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                            if (isSelected) SecondaryBlue else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                         ),
                         modifier = Modifier.clickable { selectedPlatformFilter = plat }
                     ) {
@@ -201,7 +198,7 @@ fun DeadlinesScreen(
                             text = plat,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) DeadlinePrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (isSelected) SecondaryBlue else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
@@ -229,7 +226,8 @@ fun DeadlinesScreen(
                             deadline = deadline,
                             onToggleComplete = { onToggleDeadline(deadline) },
                             onEdit = { onEditDeadline(deadline) },
-                            onDelete = { onDeleteDeadline(deadline.id) }
+                            onDelete = { onDeleteDeadline(deadline.id) },
+                            onImportToCalendar = { onImportToCalendar(deadline) }
                         )
                     }
                     item {
@@ -239,7 +237,6 @@ fun DeadlinesScreen(
             }
         }
     }
-}
 
 @Composable
 fun DeadlineCard(
@@ -247,6 +244,7 @@ fun DeadlineCard(
     onToggleComplete: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onImportToCalendar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isExpanded by remember { mutableStateOf(false) }
@@ -297,7 +295,7 @@ fun DeadlineCard(
                                 text = deadline.courseCode,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else DeadlinePrimary
+                                color = if (isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else SecondaryBlue
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             PlatformBadge(platformName = deadline.submissionPlatform)
@@ -415,6 +413,12 @@ fun DeadlineCard(
                             modifier = Modifier.testTag("delete_deadline_${deadline.id}")
                         ) {
                             Icon(Icons.Default.DeleteOutline, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
+                        }
+                        IconButton(
+                            onClick = onImportToCalendar,
+                            modifier = Modifier.testTag("calendar_deadline_${deadline.id}")
+                        ) {
+                            Icon(Icons.Default.CalendarToday, contentDescription = "Import to Calendar", tint = MaterialTheme.colorScheme.primary)
                         }
                         IconButton(
                             onClick = onEdit,

@@ -16,6 +16,15 @@ interface JobShiftDao {
     @Query("SELECT * FROM job_shifts WHERE id = :id")
     suspend fun getShiftById(id: String): JobShiftEntity?
 
+    @Query("SELECT * FROM job_shifts WHERE isDeleted = 0 AND shiftDateEpochMs >= :fromEpochMs ORDER BY shiftDateEpochMs ASC")
+    fun getUpcomingShifts(fromEpochMs: Long = System.currentTimeMillis()): Flow<List<JobShiftEntity>>
+
+    @Query("SELECT * FROM job_shifts WHERE isDeleted = 0 AND shiftDateEpochMs BETWEEN :startEpochMs AND :endEpochMs ORDER BY shiftDateEpochMs ASC")
+    fun getShiftsBetween(startEpochMs: Long, endEpochMs: Long): Flow<List<JobShiftEntity>>
+
+    @Query("SELECT * FROM job_shifts WHERE isDeleted = 0 AND workplaceName = :workplaceName ORDER BY shiftDateEpochMs ASC")
+    fun getShiftsByWorkplace(workplaceName: String): Flow<List<JobShiftEntity>>
+
     @Query("SELECT * FROM job_shifts")
     suspend fun getAllForSync(): List<JobShiftEntity>
 

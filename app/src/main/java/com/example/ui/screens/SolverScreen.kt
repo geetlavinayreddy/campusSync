@@ -69,11 +69,11 @@ import com.example.data.repository.ScheduleConflict
 import com.example.ui.components.EngineeringPlatform
 import com.example.ui.components.PlatformBadge
 import com.example.ui.components.formatEpochDate
-import com.example.ui.theme.AlertAmber
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.DeadlinePrimary
-import com.example.ui.theme.ExamPrimary
-import com.example.ui.theme.ShiftPrimary
+import com.example.ui.theme.WarningYellow
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.SecondaryBlue
+import com.example.ui.theme.PrimaryOrange
+import com.example.ui.theme.SuccessGreen
 
 @Composable
 fun SolverScreen(
@@ -176,7 +176,7 @@ fun SolverScreen(
                 Column(modifier = Modifier.padding(14.dp)) {
                     if (platformGroups.isEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("No pending submissions on any online platform!", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
@@ -244,11 +244,11 @@ fun SolverScreen(
                     ) {
                         Column {
                             Text("Est. Study Hours", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${String.format("%.1f", totalEstStudyHours)}h", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DeadlinePrimary)
+                            Text("${String.format("%.1f", totalEstStudyHours)}h", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
                         }
                         Column {
                             Text("Job Shift Hours", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${String.format("%.1f", totalWorkHours)}h", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ShiftPrimary)
+                            Text("${String.format("%.1f", totalWorkHours)}h", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text("Total Load", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -256,7 +256,7 @@ fun SolverScreen(
                                 text = "${String.format("%.1f", totalCombinedHours)}h",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (totalCombinedHours > 45.0) AlertRed else MaterialTheme.colorScheme.primary
+                                color = if (totalCombinedHours > 45.0) DangerRed else MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -271,7 +271,7 @@ fun SolverScreen(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = if (totalCombinedHours > 45.0) AlertRed else if (totalCombinedHours > 35.0) AlertAmber else ShiftPrimary,
+                        color = if (totalCombinedHours > 45.0) DangerRed else if (totalCombinedHours > 35.0) WarningYellow else SuccessGreen,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
 
@@ -284,7 +284,7 @@ fun SolverScreen(
                             " Healthy Workload Distribution: Study schedule and job shifts are well balanced."
                         },
                         fontSize = 12.sp,
-                        color = if (totalCombinedHours > 45.0) AlertRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (totalCombinedHours > 45.0) DangerRed else MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 16.sp
                     )
                 }
@@ -331,7 +331,7 @@ fun SolverScreen(
                         Card(
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(containerColor = if (conflict.severity == ConflictSeverity.HIGH) Color(0xFFFEF2F2) else Color(0xFFFFFBEB)),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, if (conflict.severity == ConflictSeverity.HIGH) AlertRed.copy(alpha = 0.4f) else AlertAmber.copy(alpha = 0.4f)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, if (conflict.severity == ConflictSeverity.HIGH) DangerRed.copy(alpha = 0.4f) else WarningYellow.copy(alpha = 0.4f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -339,7 +339,7 @@ fun SolverScreen(
                                     Icon(
                                         imageVector = Icons.Default.Warning,
                                         contentDescription = null,
-                                        tint = if (conflict.severity == ConflictSeverity.HIGH) AlertRed else AlertAmber,
+                                        tint = if (conflict.severity == ConflictSeverity.HIGH) DangerRed else WarningYellow,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -347,7 +347,7 @@ fun SolverScreen(
                                         text = if (conflict.severity == ConflictSeverity.HIGH) "EXAM COLLISION" else "DEADLINE OVERLOAD",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.sp,
-                                        color = if (conflict.severity == ConflictSeverity.HIGH) AlertRed else AlertAmber
+                                        color = if (conflict.severity == ConflictSeverity.HIGH) DangerRed else WarningYellow
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -461,7 +461,7 @@ fun SolverScreen(
                                         modifier = Modifier.padding(vertical = 3.dp),
                                         verticalAlignment = Alignment.Top
                                     ) {
-                                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = ShiftPrimary, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(step, fontSize = 11.sp, lineHeight = 15.sp)
                                     }

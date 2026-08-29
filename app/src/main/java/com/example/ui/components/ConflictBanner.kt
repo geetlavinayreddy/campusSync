@@ -46,10 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.repository.ConflictSeverity
 import com.example.data.repository.ScheduleConflict
-import com.example.ui.theme.AlertAmber
-import com.example.ui.theme.AlertAmberContainer
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.AlertRedContainer
+import com.example.ui.theme.WarningYellow
+import com.example.ui.theme.DarkSecondary
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.DarkSecondary
 
 @Composable
 fun ConflictAlertBanner(
@@ -62,8 +62,8 @@ fun ConflictAlertBanner(
 
     var isExpanded by remember { mutableStateOf(false) }
     val highCount = conflicts.count { it.severity == ConflictSeverity.HIGH }
-    val bannerColor = if (highCount > 0) AlertRed else AlertAmber
-    val bannerBgColor = if (highCount > 0) AlertRedContainer else AlertAmberContainer
+    val bannerColor = if (highCount > 0) DangerRed else WarningYellow
+    val bannerBgColor = if (highCount > 0) DarkSecondary else DarkSecondary
 
     Surface(
         modifier = modifier
@@ -155,7 +155,7 @@ fun ConflictItemCard(
     modifier: Modifier = Modifier
 ) {
     val isHigh = conflict.severity == ConflictSeverity.HIGH
-    val accentColor = if (isHigh) AlertRed else AlertAmber
+    val accentColor = if (isHigh) DangerRed else WarningYellow
 
     Surface(
         shape = RoundedCornerShape(12.dp),

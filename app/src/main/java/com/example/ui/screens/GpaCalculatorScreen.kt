@@ -52,11 +52,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.ui.theme.AlertAmber
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.DeadlinePrimary
-import com.example.ui.theme.ExamPrimary
-import com.example.ui.theme.ShiftPrimary
+import com.example.ui.theme.WarningYellow
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.SecondaryBlue
+import com.example.ui.theme.PrimaryOrange
+import com.example.ui.theme.SuccessGreen
 import com.example.ui.viewmodel.CourseGpaItem
 
 @Composable
@@ -169,10 +169,10 @@ fun GpaCalculatorScreen(
                 // Calculation Result Card
                 item {
                     val (statusColor, statusTitle, statusDesc) = when {
-                        neededScorePercent <= 70f -> Triple(ShiftPrimary, "Safe & Very Achievable", "You're in great standing. Standard preparation will secure your target grade.")
-                        neededScorePercent <= 88f -> Triple(DeadlinePrimary, "Achievable with Solid Prep", "Realistic target with focused problem set practice and formula review.")
-                        neededScorePercent <= 98f -> Triple(AlertAmber, "High Push Required", "Requires near-flawless exam execution and deep syllabus mastery.")
-                        else -> Triple(AlertRed, "Extra Credit / Curve Needed", "Mathematical score exceeds 100%. Check for class curves, dropped quiz policies, or extra credit.")
+                        neededScorePercent <= 70f -> Triple(SuccessGreen, "Safe & Very Achievable", "You're in great standing. Standard preparation will secure your target grade.")
+                        neededScorePercent <= 88f -> Triple(SecondaryBlue, "Achievable with Solid Prep", "Realistic target with focused problem set practice and formula review.")
+                        neededScorePercent <= 98f -> Triple(WarningYellow, "High Push Required", "Requires near-flawless exam execution and deep syllabus mastery.")
+                        else -> Triple(DangerRed, "Extra Credit / Curve Needed", "Mathematical score exceeds 100%. Check for class curves, dropped quiz policies, or extra credit.")
                     }
 
                     Card(
@@ -255,7 +255,7 @@ fun GpaCalculatorScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text("Current Class Standing:", fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                Text("${currentGradePercent.toInt()}%", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DeadlinePrimary)
+                                Text("${currentGradePercent.toInt()}%", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
                             }
                             Slider(
                                 value = currentGradePercent,
@@ -273,7 +273,7 @@ fun GpaCalculatorScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text("Final Exam Weight:", fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                Text("${finalExamWeightPercent.toInt()}%", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ExamPrimary)
+                                Text("${finalExamWeightPercent.toInt()}%", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                             }
                             Slider(
                                 value = finalExamWeightPercent,
@@ -376,13 +376,13 @@ fun GpaCalculatorScreen(
                             Column(horizontalAlignment = Alignment.End) {
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = ShiftPrimary.copy(alpha = 0.15f)
+                                    color = SuccessGreen.copy(alpha = 0.15f)
                                 ) {
                                     Text(
                                         text = "$totalCredits Credits Enrolled",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = ShiftPrimary,
+                                        color = SuccessGreen,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
@@ -418,7 +418,7 @@ fun GpaCalculatorScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(course.courseCode, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DeadlinePrimary)
+                                    Text(course.courseCode, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = SecondaryBlue)
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
@@ -459,7 +459,7 @@ fun GpaCalculatorScreen(
                                     onClick = { onDeleteCourse(course.id) },
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete Course", tint = AlertRed, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete Course", tint = DangerRed, modifier = Modifier.size(16.dp))
                                 }
                             }
                         }

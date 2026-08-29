@@ -55,9 +55,9 @@ import com.example.data.model.ExamEntity
 import com.example.data.model.StudyStatus
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.formatEpochDate
-import com.example.ui.theme.AlertRed
-import com.example.ui.theme.AlertRedContainer
-import com.example.ui.theme.ShiftPrimary
+import com.example.ui.theme.DangerRed
+import com.example.ui.theme.DarkSecondary
+import com.example.ui.theme.SuccessGreen
 
 @Composable
 fun ExamsScreen(
@@ -165,13 +165,13 @@ private fun ExamReadinessHeader(exams: List<ExamEntity>) {
 
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = ShiftPrimary.copy(alpha = 0.15f)
+                color = SuccessGreen.copy(alpha = 0.15f)
             ) {
                 Text(
                     text = "$readyCount / ${exams.size} Ready",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ShiftPrimary,
+                    color = SuccessGreen,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
@@ -235,7 +235,7 @@ private fun ExamScheduleCard(
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = if (daysRemaining <= 2) AlertRedContainer else MaterialTheme.colorScheme.primaryContainer
+                    color = if (daysRemaining <= 2) DarkSecondary else MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
                         text = when {
@@ -244,7 +244,7 @@ private fun ExamScheduleCard(
                             daysRemaining == 1 -> "TOMORROW"
                             else -> "IN $daysRemaining DAYS"
                         },
-                        color = if (daysRemaining <= 2) AlertRed else MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = if (daysRemaining <= 2) DangerRed else MaterialTheme.colorScheme.onPrimaryContainer,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
